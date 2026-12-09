@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+    <html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UTD RSVP & Events</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎟️</text></svg>">
+</head>  
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>UTD RSVP & Events</h1>
+            <p>Welcome to the UTD RSVP & Events page! Here you can find information about upcoming events and RSVP to attend them.</p>
+        </div>
+
+        <div class="events-grid" id="eventsGrid">
+            <div class="Loading">Loading events...</div>
+        </div>
+    </div>
+
+
+    <!-- Event Model -->
+    <div class="modal" id="eventModal">index
+        <button class="close-btn" onclick="closeModal()">x</button>
+        <div class="modal-content" id="modalContent">
+            <!-- Modal content will be dynamically inserted here -->
+        </div>
+    </div>
+
+
+    <script src="js/utils.js"></script>
+    <script src="js/events.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

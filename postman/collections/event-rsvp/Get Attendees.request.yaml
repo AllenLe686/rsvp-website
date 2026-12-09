@@ -1,0 +1,4 @@
+$kind: http-request
+url: https://q8womf8p5d.execute-api.us-east-1.amazonaws.com/attendees/utd-hackathon-richardson-2026
+method: GET
+order: 2499

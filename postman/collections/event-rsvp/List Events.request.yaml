@@ -1,0 +1,5 @@
+$kind: http-request
+url: https://q8womf8p5d.execute-api.us-east-1.amazonaws.com/events
+method: GET
+examples: .resources/List Events.resources/examples
+order: 1000
