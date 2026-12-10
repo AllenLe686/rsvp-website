@@ -1,10 +1,10 @@
 //Event-related functions
 async function fetchEvents() {
-    return await apiCall("/events");
+    return await apiCall("events");
 }
 
 async function fetchEventDetails(eventId) {
-    return await apiCall(`/events/${eventId}`);
+    return await apiCall(`event/${eventId}`);
 }
 
 async function fetchEventStats(eventId) {
@@ -21,9 +21,9 @@ async function submitRSVP(event, eventId) {
     const formData = new FormData(event.target);
     const rsvpData = {
         event_id: eventId,
-        full_name: formData.get("full_name"),
-        email: formData.get("email"),
-        response: formData.get("response"),
+        full_name: formData.get('full_name'),
+        email: formData.get('email'),
+        response: formData.get('response'),
     };
 
     try {
@@ -80,17 +80,17 @@ function showMessage(message, type) {
     }
 
     const form = document.querySelector('.rsvp-form');
-    const sectionTitle = form.closest('.selection').querySelector('.selection-title');
+    const sectionTitle = form.closest('.section').querySelector('.section-title');
 
-    if (selectionTitle) {
-        selectionTitle.parentNode.insertBefore(messageDiv, sectionTitle.nextSibling);
+    if (sectionTitle) {
+        sectionTitle.parentNode.insertBefore(messageDiv, sectionTitle.nextSibling);
     } else {
         form.parentNode.insertBefore(messageDiv, form);
     }
 
     if (type === 'success') {
         setTimeout(() => {
-            if(messageDiv.parentNode) {
+            if (messageDiv.parentNode) {
                 messageDiv.parentNode.removeChild(messageDiv);
             }
         }, 5000);
@@ -98,20 +98,20 @@ function showMessage(message, type) {
 }
 
 function displayEvents(events) {
-    const grid = document.getElementbyId('eventsGrid');
+    const grid = document.getElementById('eventsGrid');
 
-    if(events.length === 0) {
+    if (events.length === 0) {
         grid.innerHTML = '<div class="loading">No events found</div>';
         return;
     }
 
     grid.innerHTML = events.map(event => `
         <div class="event-card" onclick="openEventModal('${event.event_id}')">
-            <div class="event-banner" style="background-image: url('${event.banner_url ||  'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800'}')"></div>
+            <div class="event-banner" style="background-image: url('${event.banner_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800'}')"></div> 
             <div class="event-content">
                 <div class="event-title">${event.title}</div>
                 <div class="event-description">${event.description || 'Join us for an amazing event!'}</div>
-                <div class="event-details">    
+                <div class="event-details">
                     <div class="event-detail">📍 ${event.venue || 'TBA'}</div>
                     <div class="event-detail">📅 ${formatDate(event.start_at)}</div>
                 </div>
@@ -140,105 +140,102 @@ async function openEventModal(eventId) {
 
         const [event, stats, attendees] = await Promise.all([
             fetchEventDetails(eventId),
-            fetechEventStats(eventId),
-            fetechEventAttendees(eventId)
+            fetchEventStats(eventId),
+            fetchEventAttendees(eventId)
         ]);
 
-        const banner = event.banner_url || 'https:images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200';
+        const banner = event.banner_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200'; // Fallback banner image if none provided by the event record
 
         modalContent.innerHTML = `
-            <div class="modal-banner" style="background-image:url(${banner}')"></div>
+            <div class="modal-banner" style="background-image:url('${banner}')"></div>
 
             <div class="modal-header">
-                <h1 class="modal-title" style="margin-bottom:10px;">${event.title}</h1>
-                <p class="event-description" style="color:#4b5563;margin:10px 0 18px;">
-                    ${event.description || ''}
-                </p>
-                <div class="modal-details" style="margin-bottom:10px;">
-                    <div class="event-detail>📍 <span>${event.venue || 'TBA'}</span></div>
-                    <div class="event-detail>📅 <span>${formatDate(event.start_at)}</span></div>
-                    <div class="event-detail>⏰ <span>${formatTime(event.start_at)}</span></div>
-                </div>
+        <h1 class="modal-title" style="margin-bottom:10px;">${event.title}</h1>
+        <p class="event-description" style="color:#4b5563;margin:10px 0 18px;">
+          ${event.description || ''}
+        </p>
+        <div class="modal-details" style="margin-top:10px;">
+          <div class="event-detail">📍 <span>${event.venue || 'TBA'}</span></div>
+          <div class="event-detail">📅 <span>${formatDate(event.start_at)}</span></div>
+          <div class="event-detail">⏰ <span>${formatTime(event.start_at)}</span></div>
+        </div>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- RSVP form -->
+        <div class="section">
+          <h2 class="section-title">RSVP to this Event</h2>
+          <form class="rsvp-form" onsubmit="submitRSVP(event, '${eventId}')">
+            <div class="form-group">
+              <label for="fullName">Full Name *</label>
+              <input type="text" id="fullName" name="full_name" required>
+            </div>
+            <div class="form-group">
+              <label for="email">Email *</label>
+              <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+              <label for="response">Response *</label>
+              <select id="response" name="response" required>
+                <option value="">Select your response</option>
+                <option value="Yes">Yes, I'll be there!</option>
+                <option value="No">No, I can't make it</option>
+              </select>
+            </div>
+            <button type="submit" class="submit-btn">Submit RSVP</button>
+          </form>
+        </div>
+
+        <!-- Event Statistics (Yes/No bar + Attendees) -->
+        <div class="section rsvp-section">
+          <h2 class="section-title">Event Statistics</h2>
+            <!-- Full-width stats bar -->
+            <div class="stats-bar">
+              <div class="stat-card yes-card">
+                <span class="stat-number">${stats.Yes || 0}</span>
+                <span class="stat-label">Yes Responses</span>
+              </div>
+              <div class="stat-card no-card">
+                <span class="stat-number">${stats.No || 0}</span>
+                <span class="stat-label">No Responses</span>
+              </div>
             </div>
 
-            <div class="modal-body">
-
-                <!-- RSVP Form -->
-                <div class="section">
-                    <h2 class="section-title">RSVP to this Event</h2>
-                    <form class="rsvp-form" onsubmit="submitRSVP(event, '${eventId}')">
-                        <div class="form-group">
-                            <label for="fullName">Full Name *</label>
-                            <input type="text" id="fullName" name="full_name" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="email">Email *</label>
-                            <input type="email" id="email" name="email" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="response">Response *</label>
-                            <select id="response" name="response" required>
-                                <option value"">Select your response</option>
-                                <option value="Yes">Yes, I'll be there!</option>
-                                <option value="No">No, I can't make it</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="submit-btn">Submit RSVP</button>
-                    </form>
-                </div>
-
-                <!-- Event Statistics (Yes/No bar + Attendees) -->
-                <div class="section rsvp-section">
-                    <h2 class="section-title">Event Statistics</h2>
-                        <!-- Full-width stats bar -->
-                        <div class="stats-bar">
-                            <div class="stat-card yes-card">
-                                <span class="stat-number">${stats.Yes || 0}</span>
-                                <span class="stat-lavel">Yes Responses</span>
-                            </div>
-                            <div class="stat-card no=card">
-                                <span class="stat-number">${stats.No || 0}</span>
-                                <span class="stat-label">No Responses</span>
-                            </div>
-                        </div>
-                    
-                    <!-- Simple Attendees Table -->
-                    <div class="attendees-table">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Going</th>
-                                    <th>Not Going</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>
-                                        ${
-                                            attendees
-                                                .filter(a => a.response.toLowerCase() === 'yes')
-                                                .map(a => `<div>${a.full_name}</div>`)
-                                                .join('') || '<em>No confirmed attendees yet.</em>'
-                                        }
-                                    </td>
-                                    <td>
-                                        ${
-                                            attendees
-                                                .filter(a => a.response.toLowerCase() === 'no')
-                                                .map(a => `<div>${a.full_name}</div>`)
-                                                .join('') || '<em>No declines yet.</em>'
-                                        }
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        `;           
+          <!-- Simple Attendees Table -->
+          <div class="attendees-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Going</th>
+                  <th>Not Going</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    ${attendees
+                .filter(a => a.response.toLowerCase() === 'yes')
+                .map(a => `<div>${a.full_name}</div>`)
+                .join('') || '<em>No confirmed attendees yet.</em>'
+            }
+                  </td>
+                  <td>
+                    ${attendees
+                .filter(a => a.response.toLowerCase() === 'no')
+                .map(a => `<div>${a.full_name}</div>`)
+                .join('') || '<em>No declines yet.</em>'
+            }
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
     } catch (error) {
         document.getElementById('modalContent').innerHTML =
             `<div class="error">Error loading event details: ${error.message}</div>`;
     }
 }
-

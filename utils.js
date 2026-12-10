@@ -10,20 +10,20 @@ function formatDate(dateString) {
     });
 }
 
-function formateTime(dateString) {
-    if (!dateString) return "Time TBA";
-    return new Date(dateString).toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
+function formatTime(dateString) {
+    if (!dateString) return 'Time TBA';
+    return new Date(dateString).toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
     });
 }
 
 function closeModal() {
-    document.getElementById("modal").style.display = "none";
+    document.getElementById("eventModal").style.display = "none";
 }
 
 window.onclick = function (event) {
-    const modal = document.getElementById("modal");
+    const modal = document.getElementById("eventModal");
     if (event.target === modal) {
         closeModal();
     }
