@@ -58,13 +58,13 @@ export const handler = async (event) => {
     }
     // ============== [2] GET /stats/{event_id} ================
     if (method === "GET" && path.startsWith("/stats/")) {
-      const eventId = pathParams.event_id;
+      const eventId = pathParams.event_id ?? pathParams.events_id;
       console.log('Getting stats for:', eventId);
 
       const responses = ['Yes', 'No'];
       const keys = responses.map(r => ({
-        pk: { S: 'EVENT#${eventId}' },
-        sk: { S: 'RESPONSE#${r}' },
+        pk: { S: `EVENT#${eventId}` },
+        sk: { S: `RESPONSE#${r}` },
       }));
 
       const result = await dynamo.send(new BatchGetItemCommand({
@@ -103,8 +103,8 @@ export const handler = async (event) => {
               Put: {
                 TableName: "event-rsvp-respones",
                 Item: {
-                  pk: { S: 'EVENT#${event_id}' },
-                  sk: { S: 'RESPONDENT#${email}' }, //uniqueness per event+email
+                  pk: { S: `EVENT#${event_id}` },
+                  sk: { S: `RESPONDENT#${email}` }, //uniqueness per event+email
                   full_name: { S: full_name },
                   email: { S: email },
                   response: { S: response },
@@ -117,8 +117,8 @@ export const handler = async (event) => {
               Update: {
                 TableName: "event-rsvp-respones",
                 Key: {
-                  pk: { S: 'EVENT#${event_id}' },
-                  sk: { S: 'RESPONSE#${response}' },
+                  pk: { S: `EVENT#${event_id}` },
+                  sk: { S: `RESPONSE#${response}` },
                 },
                 UpdateExpression: "ADD #count :one",
                 ExpressionAttributeNames: { "#count": "count" },
@@ -149,14 +149,14 @@ export const handler = async (event) => {
 
       let keyCondition = "pk = :pk AND begins_with(sk, :prefix)";
       let expressionValues = {
-        ":pk": { S: 'EVENT#${eventId}' },
+        ":pk": { S: `EVENT#${eventId}` },
         ":prefix": { S: "RESPONDENT#" }
       };
 
       //Filter by response type if provided
       if (responseType) {
         keyCondition = "pk = :pk AND begins_with(sk, :prefix)";
-        expressionValues[":prefix"] = { S: 'RESPONDENT#' };
+        expressionValues[":prefix"] = { S: `RESPONDENT#` };
       }
 
       const result = await dynamo.send(new QueryCommand({
